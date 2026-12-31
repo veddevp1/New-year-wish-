@@ -1806,8 +1806,10 @@
       function updateCountdown() {
         const diff = targetTime - Date.now();
         if (diff <= 0) {
-          el.countdownPill.classList.add("celebrating");
-          el.countdownPill.innerHTML = "<span>✨ Cheers to 2027! Happy New Year! ✨</span>";
+          if (!el.countdownPill.classList.contains("celebrating")) {
+            el.countdownPill.classList.add("celebrating");
+            el.countdownPill.innerHTML = "<span>✨ Cheers to 2027! Happy New Year! ✨</span>";
+          }
           if (!state.celebratedNewYear && state.started) {
             state.celebratedNewYear = true;
             launchVolley(5);
@@ -1888,9 +1890,9 @@
       }
 
       function launchRocket(targetX, targetY) {
-        const startX = Math.max(40, Math.min(W - 40, targetX + (Math.random() - 0.5) * 90));
         const tx = targetX != null ? targetX : W * (0.14 + Math.random() * 0.72);
         const ty = targetY != null ? targetY : H * (0.12 + Math.random() * 0.38);
+        const startX = Math.max(40, Math.min(W - 40, tx + (Math.random() - 0.5) * 90));
         const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
         const types = ["chrysanthemum", "willow", "ring"];
         rockets.push({
@@ -2085,7 +2087,21 @@
           ctx.strokeStyle = "rgba(243, 210, 143, 0.52)";
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(-px / 2, 20, px, 21, 10);
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(-px / 2, 20, px, 21, 10);
+          } else {
+            const rx = -px / 2, ry = 20, rw = px, rh = 21, rr = 10;
+            ctx.moveTo(rx + rr, ry);
+            ctx.lineTo(rx + rw - rr, ry);
+            ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rr);
+            ctx.lineTo(rx + rw, ry + rh - rr);
+            ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rr, ry + rh);
+            ctx.lineTo(rx + rr, ry + rh);
+            ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rr);
+            ctx.lineTo(rx, ry + rr);
+            ctx.quadraticCurveTo(rx, ry, rx + rr, ry);
+            ctx.closePath();
+          }
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = "#f9ecd0";
